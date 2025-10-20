@@ -54,6 +54,9 @@ const swaggerOptions = {
       {
         url: `http://localhost:${config.port}`,
         description: 'Development server'
+      },{
+        url: `https://csse-api-final.onrender.com`,
+        description: 'Production server'
       }
     ],
     components: {
