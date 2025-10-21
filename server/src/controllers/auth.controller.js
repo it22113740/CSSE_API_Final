@@ -237,11 +237,52 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+/**
+ * Get all users (Admin only)
+ * GET /api/auth/users
+ */
+const getAllUsers = async (req, res, next) => {
+  try {
+    const { role, isActive, page = 1, limit = 50 } = req.query;
+    const skip = (page - 1) * limit;
+
+    // Build query
+    let query = {};
+    if (role) query.role = role;
+    if (isActive !== undefined) query.isActive = isActive === 'true';
+
+    // Get users (exclude password hash)
+    const users = await User.find(query)
+      .select('-passwordHash')
+      .skip(skip)
+      .limit(parseInt(limit))
+      .sort({ createdAt: -1 });
+
+    const total = await User.countDocuments(query);
+
+    res.json({
+      success: true,
+      data: {
+        users,
+        pagination: {
+          total,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          pages: Math.ceil(total / limit)
+        }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   login,
   register,
   logout,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  getAllUsers
 };
 

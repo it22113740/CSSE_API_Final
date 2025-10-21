@@ -235,6 +235,35 @@ const saveCredentials = async (req, res, next) => {
 };
 
 /**
+ * Check if email is available
+ * POST /api/registration/check-email
+ */
+const checkEmailAvailability = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email is required'
+      });
+    }
+
+    const existingUser = await User.findOne({ email });
+
+    res.json({
+      success: true,
+      data: {
+        available: !existingUser,
+        message: existingUser ? 'Email is already registered' : 'Email is available'
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * Complete registration
  * POST /api/registration/complete
  */
@@ -265,6 +294,15 @@ const completeRegistration = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Missing required information. Please complete personal info and credentials steps.'
+      });
+    }
+
+    // Check if email already exists
+    const existingUser = await User.findOne({ email: credentials.email });
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: 'Email already exists. Please use a different email or login with your existing account.'
       });
     }
 
@@ -354,6 +392,7 @@ module.exports = {
   saveMedicalInfo,
   saveCommunication,
   saveCredentials,
+  checkEmailAvailability,
   completeRegistration,
   getRegistrationStatus
 };

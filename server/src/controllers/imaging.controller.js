@@ -1,10 +1,13 @@
 const Imaging = require('../models/Imaging');
+const Patient = require('../models/Patient');
 const { uploadImagingFile } = require('../utils/cloudinaryHelper');
 const logger = require('../config/logger');
 
 /**
  * Get imaging records
  * GET /api/imaging
+ * Patients can only see their own records
+ * Staff/Doctor/Admin can see all records
  */
 const getImagingRecords = async (req, res, next) => {
   try {
@@ -12,7 +15,23 @@ const getImagingRecords = async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     let query = {};
-    if (patientId) query.patientId = patientId;
+
+    // If user is a patient, restrict to their own records
+    if (req.user.role === 'patient') {
+      // Find the patient record linked to this user
+      const patient = await Patient.findOne({ userId: req.user.id });
+      if (!patient) {
+        return res.status(404).json({
+          success: false,
+          message: 'Patient record not found'
+        });
+      }
+      query.patientId = patient._id;
+    } else {
+      // Staff/Doctor/Admin can filter by patientId if provided
+      if (patientId) query.patientId = patientId;
+    }
+
     if (type) query.type = { $regex: type, $options: 'i' };
 
     const imaging = await Imaging.find(query)
@@ -43,10 +62,32 @@ const getImagingRecords = async (req, res, next) => {
 /**
  * Create imaging record
  * POST /api/imaging
+ * Patients can only create records for themselves
+ * Staff/Doctor/Admin can create records for any patient
  */
 const createImaging = async (req, res, next) => {
   try {
     const imagingData = req.body;
+
+    // If user is a patient, validate they can only create records for themselves
+    if (req.user.role === 'patient') {
+      // Find the patient record linked to this user
+      const patient = await Patient.findOne({ userId: req.user.id });
+      if (!patient) {
+        return res.status(404).json({
+          success: false,
+          message: 'Patient record not found'
+        });
+      }
+
+      // Ensure patient is creating record for themselves
+      if (imagingData.patientId !== patient._id.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Patients can only create imaging records for themselves'
+        });
+      }
+    }
 
     // Handle file uploads if present (optional)
     if (req.files && req.files.length > 0) {

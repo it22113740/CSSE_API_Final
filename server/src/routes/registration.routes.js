@@ -220,6 +220,48 @@ router.post('/credentials', registrationController.saveCredentials);
 
 /**
  * @swagger
+ * /api/registration/check-email:
+ *   post:
+ *     summary: Check if email is available
+ *     tags: [Registration]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: john@example.com
+ *     responses:
+ *       200:
+ *         description: Email availability status
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     available:
+ *                       type: boolean
+ *                       example: true
+ *                     message:
+ *                       type: string
+ *                       example: Email is available
+ */
+router.post('/check-email', registrationController.checkEmailAvailability);
+
+/**
+ * @swagger
  * /api/registration/complete:
  *   post:
  *     summary: Complete registration
@@ -239,6 +281,8 @@ router.post('/credentials', registrationController.saveCredentials);
  *     responses:
  *       200:
  *         description: Registration completed
+ *       409:
+ *         description: Email already exists
  *         content:
  *           application/json:
  *             schema:

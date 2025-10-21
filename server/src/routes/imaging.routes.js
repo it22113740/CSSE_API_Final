@@ -9,7 +9,7 @@ const upload = require('../middleware/upload');
  * @swagger
  * /api/imaging:
  *   get:
- *     summary: Get imaging records
+ *     summary: Get imaging records (Patients see their own, Staff/Doctor/Admin see all)
  *     tags: [Imaging]
  *     security:
  *       - bearerAuth: []
@@ -18,7 +18,7 @@ const upload = require('../middleware/upload');
  *         name: patientId
  *         schema:
  *           type: string
- *         description: Filter by patient ID
+ *         description: Filter by patient ID (Staff/Doctor/Admin only)
  *       - in: query
  *         name: type
  *         schema:
@@ -44,7 +44,7 @@ router.get('/', authenticate, imagingController.getImagingRecords);
  * @swagger
  * /api/imaging:
  *   post:
- *     summary: Create imaging record
+ *     summary: Create imaging record (Patients can upload their own, Staff/Doctor/Admin can upload for any patient)
  *     tags: [Imaging]
  *     security:
  *       - bearerAuth: []
@@ -61,6 +61,7 @@ router.get('/', authenticate, imagingController.getImagingRecords);
  *               patientId:
  *                 type: string
  *                 example: 65f1a2b3c4d5e6f7g8h9i0j3
+ *                 description: Patient ID (patients must use their own ID)
  *               type:
  *                 type: string
  *                 example: X-ray
@@ -99,6 +100,7 @@ router.get('/', authenticate, imagingController.getImagingRecords);
  *             properties:
  *               patientId:
  *                 type: string
+ *                 description: Patient ID (patients must use their own ID)
  *               type:
  *                 type: string
  *               date:
@@ -115,7 +117,7 @@ router.get('/', authenticate, imagingController.getImagingRecords);
  *                 items:
  *                   type: string
  *                   format: binary
- *                 description: Upload imaging files (max 10, optional)
+ *                 description: Upload imaging files (field name can be 'files', 'file', or any name)
  *     responses:
  *       201:
  *         description: Imaging record created successfully
@@ -136,7 +138,8 @@ router.get('/', authenticate, imagingController.getImagingRecords);
  *                     imaging:
  *                       type: object
  */
-router.post('/', authenticate, requireStaff, upload.array('files', 10), imagingController.createImaging);
+// Use upload.any() to accept any field name for files
+router.post('/', authenticate, upload.any(), imagingController.createImaging);
 
 /**
  * @swagger

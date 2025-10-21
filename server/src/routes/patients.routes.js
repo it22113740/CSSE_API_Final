@@ -8,6 +8,117 @@ const { requireStaff } = require('../middleware/rbac');
 
 /**
  * @swagger
+ * /api/patients/all:
+ *   get:
+ *     summary: Get all patients (Staff/Doctor/Admin only)
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: gender
+ *         schema:
+ *           type: string
+ *           enum: [Male, Female, Other]
+ *         description: Filter by gender
+ *       - in: query
+ *         name: bloodType
+ *         schema:
+ *           type: string
+ *           enum: [A+, A-, B+, B-, AB+, AB-, O+, O-]
+ *         description: Filter by blood type
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 50
+ *     responses:
+ *       200:
+ *         description: List of all patients
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     patients:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                     pagination:
+ *                       type: object
+ */
+router.get('/all', authenticate, requireStaff, patientsController.getAllPatients);
+
+/**
+ * @swagger
+ * /api/patients/me:
+ *   get:
+ *     summary: Get current user's patient ID and details
+ *     description: Returns the patient record associated with the logged-in user (for patients)
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Patient details
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     patient:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                           example: 65f1a2b3c4d5e6f7g8h9i0j3
+ *                         mrn:
+ *                           type: string
+ *                           example: MRN123456
+ *                         firstName:
+ *                           type: string
+ *                           example: John
+ *                         lastName:
+ *                           type: string
+ *                           example: Doe
+ *       404:
+ *         description: Patient record not found for this user
+ */
+router.get('/me', authenticate, patientsController.getMyPatientId);
+
+/**
+ * @swagger
+ * /api/patients/fix-linkage:
+ *   post:
+ *     summary: Fix patient-user linkage (Development only)
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Linkage fixed
+ */
+router.post('/fix-linkage', authenticate, patientsController.fixPatientLinkage);
+
+/**
+ * @swagger
  * /api/patients:
  *   get:
  *     summary: Search patients

@@ -6,6 +6,45 @@ const CheckIn = require('../models/CheckIn');
 const logger = require('../config/logger');
 
 /**
+ * Get all patients
+ * GET /api/patients/all
+ */
+const getAllPatients = async (req, res, next) => {
+  try {
+    const { gender, bloodType, page = 1, limit = 50 } = req.query;
+    const skip = (page - 1) * limit;
+
+    // Build query
+    let query = {};
+    if (gender) query.gender = gender;
+    if (bloodType) query.bloodType = bloodType;
+
+    const patients = await Patient.find(query)
+      .populate('userId', 'name email role isActive')
+      .skip(skip)
+      .limit(parseInt(limit))
+      .sort({ createdAt: -1 });
+
+    const total = await Patient.countDocuments(query);
+
+    res.json({
+      success: true,
+      data: {
+        patients,
+        pagination: {
+          total,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          pages: Math.ceil(total / limit)
+        }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * Search patients
  * GET /api/patients?search=...
  */
@@ -279,7 +318,124 @@ const getPatientSummary = async (req, res, next) => {
   }
 };
 
+/**
+ * Get current user's patient ID
+ * GET /api/patients/me
+ */
+const getMyPatientId = async (req, res, next) => {
+  try {
+    // Find patient record linked to the logged-in user
+    const patient = await Patient.findOne({ userId: req.user.id });
+
+    if (!patient) {
+      // Debug: Show what user ID we're looking for
+      logger.warn(`Patient not found for userId: ${req.user.id}`);
+      
+      // Check if there's a patient with matching email instead
+      const patientByEmail = await Patient.findOne({ 
+        'contactInfo.email': req.user.email 
+      });
+      
+      if (patientByEmail) {
+        logger.warn(`Found patient by email but userId mismatch. Patient userId: ${patientByEmail.userId}, Token userId: ${req.user.id}`);
+        return res.status(404).json({
+          success: false,
+          message: 'Patient record found but user ID mismatch. Please contact support.',
+          debug: {
+            tokenUserId: req.user.id,
+            patientUserId: patientByEmail.userId,
+            patientEmail: patientByEmail.contactInfo?.email
+          }
+        });
+      }
+      
+      return res.status(404).json({
+        success: false,
+        message: 'Patient record not found for this user. Please complete your registration first.',
+        debug: {
+          lookingForUserId: req.user.id,
+          userEmail: req.user.email
+        }
+      });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        patient: {
+          id: patient._id,
+          mrn: patient.mrn,
+          firstName: patient.firstName,
+          lastName: patient.lastName,
+          dob: patient.dob,
+          gender: patient.gender,
+          bloodType: patient.bloodType,
+          contactInfo: patient.contactInfo,
+          cardNumber: patient.cardNumber
+        }
+      }
+    });
+
+    logger.info(`Patient ID retrieved for user: ${req.user.id}`);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Fix patient-user linkage
+ * POST /api/patients/fix-linkage
+ * Only for development/debugging
+ */
+const fixPatientLinkage = async (req, res, next) => {
+  try {
+    // Find patient by email
+    const patient = await Patient.findOne({ 
+      'contactInfo.email': req.user.email 
+    });
+
+    if (!patient) {
+      return res.status(404).json({
+        success: false,
+        message: 'No patient record found with your email'
+      });
+    }
+
+    // Check if userId already matches
+    if (patient.userId && patient.userId.toString() === req.user.id) {
+      return res.json({
+        success: true,
+        message: 'Patient record is already correctly linked',
+        data: { patient }
+      });
+    }
+
+    // Update the userId
+    const oldUserId = patient.userId;
+    patient.userId = req.user.id;
+    await patient.save();
+
+    logger.info(`Fixed patient linkage: ${patient._id}. Old userId: ${oldUserId}, New userId: ${req.user.id}`);
+
+    res.json({
+      success: true,
+      message: 'Patient record linkage fixed successfully',
+      data: {
+        patient: {
+          id: patient._id,
+          mrn: patient.mrn,
+          oldUserId: oldUserId,
+          newUserId: patient.userId
+        }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
+  getAllPatients,
   searchPatients,
   getPatient,
   createPatient,
@@ -287,6 +443,8 @@ module.exports = {
   scanPatient,
   checkInPatient,
   getPatientRecords,
-  getPatientSummary
+  getPatientSummary,
+  getMyPatientId,
+  fixPatientLinkage
 };
 

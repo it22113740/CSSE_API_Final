@@ -13,6 +13,7 @@
   - [Doctors](#doctors)
   - [Hospitals](#hospitals)
   - [Departments](#departments)
+  - [Services](#services)
   - [Appointments](#appointments)
   - [Slots](#slots)
   - [Medical Records](#medical-records)
@@ -27,6 +28,8 @@
   - [Messages](#messages)
   - [Kiosk](#kiosk)
   - [Registration](#registration)
+  - [Reports](#reports)
+  - [Schedules](#schedules)
 
 ---
 
@@ -254,6 +257,61 @@ Reset password with token.
 
 ---
 
+#### 6. Get All Users
+**GET** `/api/auth/users`
+
+Get list of all users (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `role` (optional) - Filter by role (patient, staff, doctor, admin)
+- `isActive` (optional) - Filter by active status (true/false)
+- `page` (optional, default: 1)
+- `limit` (optional, default: 50)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "users": [
+      {
+        "_id": "65f1a2b3c4d5e6f7g8h9i0j1",
+        "name": "John Doe",
+        "email": "john@example.com",
+        "role": "patient",
+        "isActive": true,
+        "createdAt": "2024-01-15T10:30:00Z",
+        "lastLogin": "2024-01-20T14:25:00Z"
+      },
+      {
+        "_id": "65f1a2b3c4d5e6f7g8h9i0j2",
+        "name": "Dr. Sarah Johnson",
+        "email": "sarah@hospital.com",
+        "role": "doctor",
+        "isActive": true,
+        "createdAt": "2024-01-10T09:00:00Z",
+        "lastLogin": "2024-01-21T08:15:00Z"
+      }
+    ],
+    "pagination": {
+      "total": 150,
+      "page": 1,
+      "limit": 50,
+      "pages": 3
+    }
+  }
+}
+```
+
+**Note:** Password hashes are excluded from the response for security.
+
+---
+
 ### Staff
 
 #### 1. Staff Login
@@ -342,7 +400,112 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 ### Patients
 
-#### 1. Search Patients
+#### 1. Get All Patients
+**GET** `/api/patients/all`
+
+Get list of all patients (Staff/Doctor/Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `gender` (optional) - Filter by gender (Male, Female, Other)
+- `bloodType` (optional) - Filter by blood type (A+, A-, B+, B-, AB+, AB-, O+, O-)
+- `page` (optional, default: 1)
+- `limit` (optional, default: 50)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "patients": [
+      {
+        "_id": "65f1a2b3c4d5e6f7g8h9i0j3",
+        "userId": {
+          "_id": "65f1a2b3c4d5e6f7g8h9i0j1",
+          "name": "John Doe",
+          "email": "john@example.com",
+          "role": "patient",
+          "isActive": true
+        },
+        "mrn": "MRN123456",
+        "firstName": "John",
+        "lastName": "Doe",
+        "dob": "1990-05-15T00:00:00.000Z",
+        "gender": "Male",
+        "bloodType": "O+",
+        "contactInfo": {
+          "phone": "+1234567890",
+          "email": "john@example.com",
+          "address": "123 Main St"
+        },
+        "allergies": ["Penicillin"],
+        "medicalHistory": "No significant history",
+        "cardNumber": "DHC001234",
+        "createdAt": "2024-01-15T10:30:00.000Z",
+        "updatedAt": "2024-01-15T10:30:00.000Z"
+      }
+    ],
+    "pagination": {
+      "total": 150,
+      "page": 1,
+      "limit": 50,
+      "pages": 3
+    }
+  }
+}
+```
+
+---
+
+#### 2. Get My Patient ID
+**GET** `/api/patients/me`
+
+Get the patient ID and details for the currently logged-in user.
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "patient": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j3",
+      "mrn": "MRN123456",
+      "firstName": "John",
+      "lastName": "Doe",
+      "dob": "1990-05-15",
+      "gender": "Male",
+      "bloodType": "O+",
+      "contactInfo": {
+        "phone": "+1234567890",
+        "email": "john@example.com",
+        "address": "123 Main St"
+      },
+      "cardNumber": "DHC001234"
+    }
+  }
+}
+```
+
+**Response (404):**
+```json
+{
+  "success": false,
+  "message": "Patient record not found for this user. Please complete your registration first."
+}
+```
+
+---
+
+#### 3. Search Patients
 **GET** `/api/patients`
 
 Search for patients (Staff/Doctor/Admin only).
@@ -392,7 +555,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 ---
 
-#### 2. Get Patient by ID
+#### 4. Get Patient by ID
 **GET** `/api/patients/:id`
 
 Get detailed patient information.
@@ -435,7 +598,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 ---
 
-#### 3. Create Patient
+#### 5. Create Patient
 **POST** `/api/patients`
 
 Register a new patient.
@@ -491,7 +654,7 @@ Content-Type: application/json
 
 ---
 
-#### 4. Scan Patient
+#### 6. Scan Patient
 **POST** `/api/patients/scan`
 
 Scan patient card/QR code for check-in.
@@ -534,7 +697,7 @@ OR
 
 ---
 
-#### 5. Check-in Patient
+#### 7. Check-in Patient
 **POST** `/api/patients/checkin`
 
 Check in a patient for appointment.
@@ -574,7 +737,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 ---
 
-#### 6. Get Patient Records
+#### 8. Get Patient Records
 **GET** `/api/patients/:id/records`
 
 Get all medical records for a patient.
@@ -607,7 +770,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 ---
 
-#### 7. Get Patient Summary
+#### 9. Get Patient Summary
 **GET** `/api/patients/:id/summary`
 
 Get comprehensive patient summary.
@@ -762,6 +925,312 @@ Get list of hospitals.
       "pages": 1
     }
   }
+}
+```
+
+---
+
+### Departments
+
+#### 1. Get All Departments
+**GET** `/api/departments`
+
+Get list of departments.
+
+**Query Parameters:**
+- `hospitalId` (optional) - Filter by hospital ID
+- `page` (optional, default: 1)
+- `limit` (optional, default: 50)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "departments": [
+      {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "name": "Cardiology",
+        "slug": "cardiology",
+        "hospitalId": {
+          "name": "City General Hospital"
+        },
+        "services": [
+          {
+            "id": "65f1a2b3c4d5e6f7g8h9i0j10",
+            "title": "Echocardiogram"
+          }
+        ]
+      }
+    ],
+    "pagination": {
+      "total": 20,
+      "page": 1,
+      "limit": 50,
+      "pages": 1
+    }
+  }
+}
+```
+
+---
+
+#### 2. Get Department by ID
+**GET** `/api/departments/:id`
+
+Get detailed department information.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "department": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j9",
+      "name": "Cardiology",
+      "slug": "cardiology",
+      "hospitalId": {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j8",
+        "name": "City General Hospital"
+      },
+      "services": []
+    }
+  }
+}
+```
+
+---
+
+#### 3. Create Department
+**POST** `/api/departments`
+
+Create a new department (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "name": "Cardiology",
+  "slug": "cardiology",
+  "hospitalId": "65f1a2b3c4d5e6f7g8h9i0j8",
+  "services": ["65f1a2b3c4d5e6f7g8h9i0j10"]
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Department created successfully",
+  "data": {
+    "department": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j9",
+      "name": "Cardiology",
+      "slug": "cardiology",
+      "hospitalId": "65f1a2b3c4d5e6f7g8h9i0j8"
+    }
+  }
+}
+```
+
+---
+
+#### 4. Update Department
+**PUT** `/api/departments/:id`
+
+Update a department (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "name": "Cardiology Department",
+  "slug": "cardiology",
+  "services": ["65f1a2b3c4d5e6f7g8h9i0j10", "65f1a2b3c4d5e6f7g8h9i0j11"]
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Department updated successfully",
+  "data": {
+    "department": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j9",
+      "name": "Cardiology Department",
+      "slug": "cardiology"
+    }
+  }
+}
+```
+
+---
+
+### Services
+
+#### 1. Get All Services
+**GET** `/api/services`
+
+Get list of services.
+
+**Query Parameters:**
+- `departmentId` (optional) - Filter by department ID
+- `page` (optional, default: 1)
+- `limit` (optional, default: 50)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "services": [
+      {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j10",
+        "title": "Echocardiogram",
+        "description": "Non-invasive ultrasound test for heart health assessment",
+        "departmentId": {
+          "id": "65f1a2b3c4d5e6f7g8h9i0j9",
+          "name": "Cardiology"
+        }
+      }
+    ],
+    "pagination": {
+      "total": 45,
+      "page": 1,
+      "limit": 50,
+      "pages": 1
+    }
+  }
+}
+```
+
+---
+
+#### 2. Get Service by ID
+**GET** `/api/services/:id`
+
+Get detailed service information.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "service": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j10",
+      "title": "Echocardiogram",
+      "description": "Non-invasive ultrasound test for heart health assessment",
+      "departmentId": {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "name": "Cardiology"
+      }
+    }
+  }
+}
+```
+
+---
+
+#### 3. Create Service
+**POST** `/api/services`
+
+Create a new service (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "title": "Echocardiogram",
+  "description": "Non-invasive ultrasound test for heart health assessment",
+  "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9"
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Service created successfully",
+  "data": {
+    "service": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j10",
+      "title": "Echocardiogram",
+      "description": "Non-invasive ultrasound test for heart health assessment",
+      "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9"
+    }
+  }
+}
+```
+
+---
+
+#### 4. Update Service
+**PUT** `/api/services/:id`
+
+Update a service (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "title": "Advanced Echocardiogram",
+  "description": "Comprehensive cardiac ultrasound with 3D imaging"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Service updated successfully",
+  "data": {
+    "service": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j10",
+      "title": "Advanced Echocardiogram",
+      "description": "Comprehensive cardiac ultrasound with 3D imaging"
+    }
+  }
+}
+```
+
+---
+
+#### 5. Delete Service
+**DELETE** `/api/services/:id`
+
+Delete a service (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Service deleted successfully"
 }
 ```
 
@@ -1033,6 +1502,236 @@ files: [File, File]
 
 ---
 
+### Visits
+
+#### 1. Get Visits
+**GET** `/api/visits`
+
+Get visit records (Staff/Doctor/Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `patientId` (optional) - Filter by patient ID
+- `doctorId` (optional) - Filter by doctor ID
+- `page` (optional, default: 1)
+- `limit` (optional, default: 20)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "visits": [
+      {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j20",
+        "patientId": {
+          "firstName": "John",
+          "lastName": "Doe",
+          "mrn": "MRN123456"
+        },
+        "doctorId": {
+          "name": "Dr. Sarah Johnson"
+        },
+        "department": "Emergency",
+        "reason": "Chest pain and difficulty breathing",
+        "triageLevel": 2,
+        "timestamp": "2024-01-15T14:30:00Z",
+        "notes": "Patient appears stable, vitals checked"
+      }
+    ],
+    "pagination": {
+      "total": 50,
+      "page": 1,
+      "limit": 20,
+      "pages": 3
+    }
+  }
+}
+```
+
+---
+
+#### 2. Create Visit
+**POST** `/api/visits`
+
+Create a new visit record (Staff/Doctor/Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "patientId": "65f1a2b3c4d5e6f7g8h9i0j3",
+  "doctorId": "65f1a2b3c4d5e6f7g8h9i0j4",
+  "department": "Emergency",
+  "reason": "Chest pain and difficulty breathing",
+  "triageLevel": 2,
+  "timestamp": "2024-01-15T14:30:00Z",
+  "notes": "Patient appears stable, vitals checked"
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Visit created successfully",
+  "data": {
+    "visit": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j20",
+      "patientId": "65f1a2b3c4d5e6f7g8h9i0j3",
+      "department": "Emergency",
+      "triageLevel": 2
+    }
+  }
+}
+```
+
+---
+
+### Medications
+
+#### 1. Get Medications
+**GET** `/api/medications`
+
+Get medication records.
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `patientId` (optional) - Filter by patient ID
+- `status` (optional) - Filter by status (Active, Completed)
+- `page` (optional, default: 1)
+- `limit` (optional, default: 20)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "medications": [
+      {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j21",
+        "patientId": {
+          "firstName": "John",
+          "lastName": "Doe",
+          "mrn": "MRN123456"
+        },
+        "name": "Lisinopril",
+        "dosage": "10mg",
+        "frequency": "Once daily",
+        "status": "Active",
+        "prescribedBy": {
+          "name": "Dr. Sarah Johnson"
+        },
+        "startDate": "2024-01-15T00:00:00Z",
+        "endDate": "2024-02-15T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "total": 15,
+      "page": 1,
+      "limit": 20,
+      "pages": 1
+    }
+  }
+}
+```
+
+---
+
+#### 2. Create Medication
+**POST** `/api/medications`
+
+Create a new medication record (Staff/Doctor/Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "patientId": "65f1a2b3c4d5e6f7g8h9i0j3",
+  "name": "Lisinopril",
+  "dosage": "10mg",
+  "frequency": "Once daily",
+  "status": "Active",
+  "prescribedBy": "65f1a2b3c4d5e6f7g8h9i0j4",
+  "startDate": "2024-01-15T00:00:00Z",
+  "endDate": "2024-02-15T00:00:00Z"
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Medication created successfully",
+  "data": {
+    "medication": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j21",
+      "name": "Lisinopril",
+      "dosage": "10mg",
+      "frequency": "Once daily",
+      "status": "Active"
+    }
+  }
+}
+```
+
+---
+
+#### 3. Update Medication
+**PUT** `/api/medications/:id`
+
+Update a medication record (Staff/Doctor/Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "dosage": "20mg",
+  "status": "Completed",
+  "endDate": "2024-01-30T00:00:00Z"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Medication updated successfully",
+  "data": {
+    "medication": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j21",
+      "dosage": "20mg",
+      "status": "Completed"
+    }
+  }
+}
+```
+
+---
+
 ### Lab Results
 
 #### 1. Get Lab Results
@@ -1071,6 +1770,152 @@ Authorization: Bearer YOUR_JWT_TOKEN
         }
       }
     ]
+  }
+}
+```
+
+---
+
+### Imaging
+
+#### 1. Get Imaging Records
+**GET** `/api/imaging`
+
+Get imaging records. Patients can only view their own records. Staff/Doctor/Admin can view all records.
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `patientId` (optional) - Filter by patient ID (Staff/Doctor/Admin only, patients automatically see their own records)
+- `type` (optional) - Filter by imaging type (X-ray, MRI, CT Scan, Ultrasound, etc.)
+- `page` (optional, default: 1)
+- `limit` (optional, default: 20)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "imaging": [
+      {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j22",
+        "patientId": {
+          "firstName": "John",
+          "lastName": "Doe",
+          "mrn": "MRN123456"
+        },
+        "type": "X-ray",
+        "date": "2024-01-15T10:30:00Z",
+        "findings": "No acute fracture or dislocation observed",
+        "status": "Final",
+        "imagingCenter": "Radiology Department - Main Building",
+        "files": ["https://cloudinary.com/imaging1.jpg"]
+      }
+    ],
+    "pagination": {
+      "total": 10,
+      "page": 1,
+      "limit": 20,
+      "pages": 1
+    }
+  }
+}
+```
+
+---
+
+#### 2. Create Imaging Record
+**POST** `/api/imaging`
+
+Create a new imaging record. Patients can upload imaging files for themselves. Staff/Doctor/Admin can upload for any patient.
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+OR
+```
+Content-Type: multipart/form-data
+```
+
+**Request Body (JSON):**
+```json
+{
+  "patientId": "65f1a2b3c4d5e6f7g8h9i0j3",
+  "type": "X-ray",
+  "date": "2024-01-15T10:30:00Z",
+  "findings": "No acute fracture or dislocation observed",
+  "status": "Final",
+  "imagingCenter": "Radiology Department - Main Building"
+}
+```
+
+**Note:** Patients must use their own Patient ID. Attempting to create records for other patients will result in a 403 Forbidden error.
+
+**Request Body (Form-Data with files):**
+```
+patientId: 65f1a2b3c4d5e6f7g8h9i0j3
+type: MRI
+date: 2024-01-15T10:30:00Z
+findings: Brain scan shows normal structure
+status: Final
+imagingCenter: Radiology Department
+files: [File1, File2, ...]  (field name can be 'files', 'file', or any name)
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Imaging record created successfully",
+  "data": {
+    "imaging": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j22",
+      "type": "X-ray",
+      "patientId": "65f1a2b3c4d5e6f7g8h9i0j3",
+      "status": "Final",
+      "files": ["https://cloudinary.com/imaging1.jpg"]
+    }
+  }
+}
+```
+
+---
+
+#### 3. Update Imaging Record
+**PUT** `/api/imaging/:id`
+
+Update an imaging record (Staff/Doctor/Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "findings": "Updated findings after radiologist review",
+  "status": "Final"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Imaging record updated successfully",
+  "data": {
+    "imaging": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j22",
+      "findings": "Updated findings after radiologist review",
+      "status": "Final"
+    }
   }
 }
 ```
@@ -1421,7 +2266,43 @@ Get kiosk status.
 
 ### Registration
 
-#### 1. Start Registration
+#### 1. Check Email Availability
+**POST** `/api/registration/check-email`
+
+Check if an email address is available for registration.
+
+**Request Body:**
+```json
+{
+  "email": "john@example.com"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "available": true,
+    "message": "Email is available"
+  }
+}
+```
+
+**Response (200) - Email Taken:**
+```json
+{
+  "success": true,
+  "data": {
+    "available": false,
+    "message": "Email is already registered"
+  }
+}
+```
+
+---
+
+#### 2. Start Registration
 **POST** `/api/registration/start`
 
 Start the registration wizard.
@@ -1438,7 +2319,7 @@ Start the registration wizard.
 
 ---
 
-#### 2. Save Personal Info
+#### 3. Save Personal Info
 **POST** `/api/registration/personal-info`
 
 Save personal information step.
@@ -1472,7 +2353,7 @@ Save personal information step.
 
 ---
 
-#### 3. Complete Registration
+#### 4. Complete Registration
 **POST** `/api/registration/complete`
 
 Complete the registration process.
@@ -1502,6 +2383,557 @@ Complete the registration process.
       "mrn": "MRN1705324800000"
     }
   }
+}
+```
+
+**Response (409) - Email Already Exists:**
+```json
+{
+  "success": false,
+  "message": "Email already exists. Please use a different email or login with your existing account."
+}
+```
+
+---
+
+### Reports
+
+#### 1. Get Overview Data
+**GET** `/api/reports/overview`
+
+Get comprehensive reporting dashboard overview (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `from` (required) - Start date (YYYY-MM-DD), e.g., `2025-07-01`
+- `to` (required) - End date (YYYY-MM-DD), e.g., `2025-07-31`
+- `aggregate` (optional) - Aggregation level: `daily`, `weekly`, `monthly` (default: `daily`)
+- `hospitalId` (required) - Hospital ID
+- `departmentIds` (optional) - Array of department IDs (or omit for all departments)
+- `page` (optional, default: 1) - Page number for table data
+- `limit` (optional, default: 25) - Results per page for table
+- `topLimit` (optional, default: 5) - Number of top departments to show
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "summary": {
+      "totalVisits": 1250,
+      "avgWaitSeconds": 1620,
+      "peakHour": "14:00"
+    },
+    "visitsOverTime": [
+      {
+        "date": "2025-07-01",
+        "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "departmentName": "Emergency",
+        "visits": 45
+      }
+    ],
+    "topDepartments": [
+      {
+        "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "departmentName": "Emergency",
+        "visits": 320
+      }
+    ],
+    "table": {
+      "rows": [
+        {
+          "date": "2025-07-01",
+          "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+          "departmentName": "Emergency",
+          "visits": 45,
+          "avgWaitSeconds": 1450,
+          "peakHour": "15:00"
+        }
+      ],
+      "pagination": {
+        "total": 150,
+        "page": 1,
+        "limit": 25,
+        "pages": 6
+      }
+    }
+  }
+}
+```
+
+---
+
+#### 2. Get Visits Over Time
+**GET** `/api/reports/visits-over-time`
+
+Get per-department visits-over-time series (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `from` (required) - Start date (YYYY-MM-DD)
+- `to` (required) - End date (YYYY-MM-DD)
+- `aggregate` (optional) - `daily`, `weekly`, `monthly` (default: `daily`)
+- `hospitalId` (required) - Hospital ID
+- `departmentIds` (optional) - Array of department IDs
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "series": [
+      {
+        "date": "2025-07-01",
+        "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "departmentName": "Emergency",
+        "visits": 45
+      }
+    ]
+  }
+}
+```
+
+---
+
+#### 3. Get Top Departments
+**GET** `/api/reports/top-departments`
+
+Get top departments ranked by visit count (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `from` (required) - Start date (YYYY-MM-DD)
+- `to` (required) - End date (YYYY-MM-DD)
+- `aggregate` (optional) - `daily`, `weekly`, `monthly` (default: `daily`)
+- `hospitalId` (required) - Hospital ID
+- `departmentIds` (optional) - Array of department IDs
+- `topLimit` (optional, default: 5) - Number of top departments
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "topDepartments": [
+      {
+        "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "departmentName": "Emergency",
+        "visits": 320
+      }
+    ]
+  }
+}
+```
+
+---
+
+#### 4. Get Summary KPIs
+**GET** `/api/reports/summary`
+
+Get summary KPIs for the selected date range (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `from` (required) - Start date (YYYY-MM-DD)
+- `to` (required) - End date (YYYY-MM-DD)
+- `aggregate` (optional) - `daily`, `weekly`, `monthly` (default: `daily`)
+- `hospitalId` (required) - Hospital ID
+- `departmentIds` (optional) - Array of department IDs
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "summary": {
+      "totalVisits": 1250,
+      "avgWaitSeconds": 1620,
+      "peakHour": "14:00"
+    }
+  }
+}
+```
+
+---
+
+#### 5. Get Table Data
+**GET** `/api/reports/table`
+
+Get paginated table rows (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `from` (required) - Start date (YYYY-MM-DD)
+- `to` (required) - End date (YYYY-MM-DD)
+- `aggregate` (optional) - `daily`, `weekly`, `monthly` (default: `daily`)
+- `hospitalId` (required) - Hospital ID
+- `departmentIds` (optional) - Array of department IDs
+- `page` (optional, default: 1)
+- `limit` (optional, default: 25)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "rows": [
+      {
+        "date": "2025-07-01",
+        "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "departmentName": "Emergency",
+        "visits": 45,
+        "avgWaitSeconds": 1450,
+        "peakHour": "15:00"
+      }
+    ],
+    "pagination": {
+      "total": 150,
+      "page": 1,
+      "limit": 25,
+      "pages": 6
+    }
+  }
+}
+```
+
+---
+
+#### 6. Export CSV
+**GET** `/api/reports/export.csv`
+
+Export report data as CSV (Date, Department, Visits, Avg Wait, Peak Hour) (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `from` (required) - Start date (YYYY-MM-DD)
+- `to` (required) - End date (YYYY-MM-DD)
+- `aggregate` (optional) - `daily`, `weekly`, `monthly` (default: `daily`)
+- `hospitalId` (required) - Hospital ID
+- `departmentIds` (optional) - Array of department IDs
+
+**Response (200):**
+```
+Content-Type: text/csv
+Content-Disposition: attachment; filename="report-2025-07-01-to-2025-07-31.csv"
+
+Date,Department,Visits,Avg Wait (seconds),Peak Hour
+2025-07-01,Emergency,45,1450,15:00
+2025-07-01,Cardiology,32,1200,10:00
+...
+```
+
+---
+
+### Schedules
+
+#### 1. Create Staffing Suggestions
+**POST** `/api/schedules/suggestions`
+
+Generate staffing suggestions based on report metrics (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "from": "2025-07-01",
+  "to": "2025-07-31",
+  "aggregate": "daily",
+  "hospitalId": "65f1a2b3c4d5e6f7g8h9i0j8",
+  "departmentIds": ["65f1a2b3c4d5e6f7g8h9i0j9"],
+  "strategy": {
+    "targetAvgWaitSeconds": 1800,
+    "maxPatientsPerStaffPerHour": 6,
+    "hoursOfOperation": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]
+  }
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "suggestions": [
+      {
+        "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+        "departmentName": "Emergency",
+        "date": "2025-07-10",
+        "hour": "14:00",
+        "visits": 12,
+        "avgWaitSeconds": 2100,
+        "requiredStaff": 3
+      }
+    ]
+  }
+}
+```
+
+---
+
+#### 2. Create Staff Schedule
+**POST** `/api/schedules/staff-allocations`
+
+Create a staff schedule allocation (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "hospitalId": "65f1a2b3c4d5e6f7g8h9i0j8",
+  "tz": "Asia/Colombo",
+  "dateRange": {
+    "from": "2025-07-01",
+    "to": "2025-07-31"
+  },
+  "allocations": [
+    {
+      "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+      "date": "2025-07-10",
+      "hour": "14:00",
+      "requiredCount": 3,
+      "staffIds": ["65f1a2b3c4d5e6f7g8h9i0j23", "65f1a2b3c4d5e6f7g8h9i0j24"],
+      "notes": "Peak hour staffing"
+    }
+  ]
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Schedule created successfully",
+  "data": {
+    "schedule": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j25",
+      "hospitalId": "65f1a2b3c4d5e6f7g8h9i0j8",
+      "tz": "Asia/Colombo",
+      "dateRange": {
+        "from": "2025-07-01",
+        "to": "2025-07-31"
+      },
+      "status": "draft",
+      "allocations": []
+    }
+  }
+}
+```
+
+---
+
+#### 3. Update Staff Schedule
+**PUT** `/api/schedules/staff-allocations/:id`
+
+Update a staff schedule (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "allocations": [
+    {
+      "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+      "date": "2025-07-10",
+      "hour": "14:00",
+      "requiredCount": 4,
+      "staffIds": ["65f1a2b3c4d5e6f7g8h9i0j23", "65f1a2b3c4d5e6f7g8h9i0j24", "65f1a2b3c4d5e6f7g8h9i0j26"],
+      "notes": "Increased staffing for peak hour"
+    }
+  ]
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Schedule updated successfully",
+  "data": {
+    "schedule": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j25",
+      "status": "draft"
+    }
+  }
+}
+```
+
+---
+
+#### 4. Publish Staff Schedule
+**POST** `/api/schedules/staff-allocations/:id/publish`
+
+Publish schedule and notify staff via email (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Schedule published successfully and staff notified",
+  "data": {
+    "schedule": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j25",
+      "status": "published",
+      "publishedAt": "2025-07-05T10:00:00Z"
+    },
+    "notificationsSent": 5
+  }
+}
+```
+
+---
+
+#### 5. List Staff Schedules
+**GET** `/api/schedules/staff-allocations`
+
+Get list of staff schedules (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Query Parameters:**
+- `hospitalId` (optional) - Filter by hospital
+- `from` (optional) - Filter by date range start (YYYY-MM-DD)
+- `to` (optional) - Filter by date range end (YYYY-MM-DD)
+- `page` (optional, default: 1)
+- `limit` (optional, default: 20)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "schedules": [
+      {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j25",
+        "hospitalId": {
+          "name": "City General Hospital"
+        },
+        "dateRange": {
+          "from": "2025-07-01",
+          "to": "2025-07-31"
+        },
+        "status": "published",
+        "publishedAt": "2025-07-05T10:00:00Z"
+      }
+    ],
+    "pagination": {
+      "total": 10,
+      "page": 1,
+      "limit": 20,
+      "pages": 1
+    }
+  }
+}
+```
+
+---
+
+#### 6. Get Staff Schedule by ID
+**GET** `/api/schedules/staff-allocations/:id`
+
+Get detailed schedule information (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "schedule": {
+      "id": "65f1a2b3c4d5e6f7g8h9i0j25",
+      "hospitalId": {
+        "id": "65f1a2b3c4d5e6f7g8h9i0j8",
+        "name": "City General Hospital"
+      },
+      "tz": "Asia/Colombo",
+      "dateRange": {
+        "from": "2025-07-01",
+        "to": "2025-07-31"
+      },
+      "status": "published",
+      "allocations": [
+        {
+          "departmentId": "65f1a2b3c4d5e6f7g8h9i0j9",
+          "date": "2025-07-10",
+          "hour": "14:00",
+          "requiredCount": 3,
+          "staffIds": ["65f1a2b3c4d5e6f7g8h9i0j23"],
+          "notes": "Peak hour staffing"
+        }
+      ],
+      "publishedAt": "2025-07-05T10:00:00Z"
+    }
+  }
+}
+```
+
+---
+
+#### 7. Delete Staff Schedule
+**DELETE** `/api/schedules/staff-allocations/:id`
+
+Delete a staff schedule (Admin only).
+
+**Headers:**
+```
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Schedule deleted successfully"
 }
 ```
 
@@ -1552,6 +2984,6 @@ For API support, please contact: support@hospital.com
 
 ---
 
-**Last Updated:** January 2024  
+**Last Updated:** October 2025  
 **Version:** 1.0.0
 
