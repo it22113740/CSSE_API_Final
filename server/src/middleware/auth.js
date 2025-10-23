@@ -41,7 +41,7 @@ const authenticate = async (req, res, next) => {
 
     // Attach user to request
     req.user = {
-      userId: user._id,
+      id: user._id,
       email: user.email,
       role: user.role,
       name: user.name
@@ -71,7 +71,7 @@ const optionalAuth = async (req, res, next) => {
       
       if (user && user.isActive) {
         req.user = {
-          userId: user._id,
+          id: user._id,
           email: user.email,
           role: user.role,
           name: user.name
@@ -90,4 +90,3 @@ module.exports = {
   authenticate,
   optionalAuth
 };
-
