@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const doctorsController = require('../controllers/doctors.controller');
 const { authenticate } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/rbac');
+const { requireAdmin, requireDoctor } = require('../middleware/rbac');
 
 /**
  * @swagger
@@ -48,6 +48,19 @@ const { requireAdmin } = require('../middleware/rbac');
  *         description: Doctors list
  */
 router.get('/', doctorsController.getDoctors);
+/**
+ * @swagger
+ * /api/doctors/me:
+ *   get:
+ *     summary: Get current authenticated doctor's profile
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Doctor profile
+ */
+router.get('/me', authenticate, requireDoctor, doctorsController.me);
 
 /**
  * @swagger

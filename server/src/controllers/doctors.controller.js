@@ -135,10 +135,47 @@ const updateDoctor = async (req, res, next) => {
   }
 };
 
+/**
+ * Get current authenticated doctor's profile
+ * GET /api/doctors/me
+ */
+const me = async (req, res, next) => {
+  try {
+    const userId = req.user && req.user.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required'
+      });
+    }
+
+    const doctor = await Doctor.findOne({ userId })
+      .populate('departmentId', 'name slug')
+      .populate('hospitalId', 'name address phone');
+
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor profile not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: { doctor }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getDoctors,
   getDoctor,
   createDoctor,
   updateDoctor
+  ,
+  me
 };
 
