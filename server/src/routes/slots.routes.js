@@ -4,7 +4,7 @@ const slotsController = require('../controllers/slots.controller');
 const { validateQuery } = require('../middleware/validate');
 const { slotQuerySchema } = require('../schemas/appointment.schema');
 const { authenticate } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/rbac');
+const { requireAdmin, requireDoctor } = require('../middleware/rbac');
 
 /**
  * @swagger
@@ -94,7 +94,8 @@ router.get('/', validateQuery(slotQuerySchema), slotsController.getSlots);
  *       201:
  *         description: Slots created
  */
-router.post('/', authenticate, requireAdmin, slotsController.createSlots);
+// Allow both admin and doctor to create slots
+router.post('/', authenticate, requireDoctor, slotsController.createSlots);
 
 /**
  * @swagger
@@ -124,6 +125,7 @@ router.post('/', authenticate, requireAdmin, slotsController.createSlots);
  *       200:
  *         description: Slot updated
  */
-router.put('/:id', authenticate, requireAdmin, slotsController.updateSlot);
+// Allow both admin and doctor to update slots
+router.put('/:id', authenticate, requireDoctor, slotsController.updateSlot);
 
 module.exports = router;
